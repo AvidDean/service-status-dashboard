@@ -1,0 +1,91 @@
+#
+services:
+  #frontend:
+   # build:
+      #context: ./frontend
+      #dockerfile: Dockerfile
+    #container_name: service-status-frontend
+    #restart: unless-stopped
+    #ports:
+      #- "8080:80"
+    #depends_on:
+      #backend:
+        #condition: service_healthy
+    #networks:
+      #- app-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: service-status-backend
+    restart: unless-stopped  
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks:
+      - app-network
+    env_file:
+      - ./backend/.env
+    # environment:
+    #   MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+    #   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    #   MONGO_INITDB_DATABASE: ${MONGO_DB_NAME}
+    #   NODE_ENV: ${NODE_ENV}
+    #   MONGODB_URI: ${MONGODB_URI}
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./backend:/usr/src/app
+      - /app/node_modules
+
+  database:
+    image: mongo:latest
+    container_name: app-database
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      app-network:
+        aliases:
+          - mongo
+    volumes:
+      - service_status_volume:/data/db
+      
+  mongo-express:
+    image: mongo-express:latest
+    container_name: app-mongo-express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      ME_CONFIG_MONGODB_SERVER: database
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USER}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD}
+    depends_on:
+      - database
+    networks:
+      - app-network
+    
+
+volumes:
+  service_status_volume:
+    external: true
+
+networks:
+  app-network:
+    driver: bridge

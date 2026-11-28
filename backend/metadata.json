@@ -1,0 +1,60 @@
+{
+  "buildx.build.provenance": {
+    "builder": {
+      "id": ""
+    },
+    "buildType": "https://mobyproject.org/buildkit@v1",
+    "materials": [
+      {
+        "uri": "pkg:docker/node@20-alpine?platform=linux%2Farm64",
+        "digest": {
+          "sha256": "fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293"
+        }
+      }
+    ],
+    "invocation": {
+      "configSource": {
+        "entryPoint": "Dockerfile"
+      },
+      "parameters": {
+        "frontend": "dockerfile.v0",
+        "args": {
+          "no-cache": ""
+        },
+        "locals": [
+          {
+            "name": "context"
+          },
+          {
+            "name": "dockerfile"
+          }
+        ],
+        "root": {
+          "configSource": {
+            "path": "Dockerfile"
+          },
+          "request": {
+            "args": {
+              "no-cache": "",
+              "vcs:revision": "69231291f5686cf07d425280ce866195f4080976",
+              "vcs:source": "https://github.com/AvidDean/service-status-dashboard.git"
+            }
+          }
+        },
+        "compatibilityVersion": 30
+      },
+      "environment": {
+        "dockerfileVersion": "1.27.0",
+        "platform": "linux/arm64"
+      }
+    }
+  },
+  "buildx.build.ref": "desktop-linux/desktop-linux/uy36xbk8g9w69ibzhsgry1ngb",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "digest": "sha256:0bdc3a24da6c4068c4116f4608ce3b18f0dc25ba9762a285ebfb487193eb48c7",
+    "size": 856
+  },
+  "containerimage.digest": "sha256:0bdc3a24da6c4068c4116f4608ce3b18f0dc25ba9762a285ebfb487193eb48c7",
+  "image.name": "docker.io/aviddean/service-status-dashboard-backend:v1.0.0"
+}
