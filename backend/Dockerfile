@@ -1,16 +1,31 @@
-# Build
-FROM node:20-alpine AS build
+# Build stage
+FROM node:24-alpine AS build
+
 WORKDIR /app
+
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-# Production 
-FROM node:20-alpine AS production
+# Production stage
+FROM node:24-alpine AS production
+
 WORKDIR /app
+
 ENV NODE_ENV=production
-USER node
+
+# Remove unnecessary package managers from runtime
+RUN rm -rf /usr/local/lib/node_modules/npm \
+    /usr/local/bin/npm \
+    /usr/local/bin/npx \
+    /opt/yarn* \
+    /usr/local/bin/yarn \
+    /usr/local/bin/yarnpkg
+
 COPY --chown=node:node --from=build /app/node_modules ./node_modules
-COPY --chown=node:node package*.json ./
 COPY --chown=node:node . .
+
+USER node
+
 EXPOSE 5000
-CMD ["npm", "start"]
+
+CMD ["node", "server.js"]
